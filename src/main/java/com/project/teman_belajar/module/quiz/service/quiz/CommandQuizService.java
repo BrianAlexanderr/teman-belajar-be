@@ -30,6 +30,8 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.project.teman_belajar.module.llm.helper.GeminiExceptionUtils.buildGeminiException;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -51,8 +53,8 @@ public class CommandQuizService {
         Users user = userRepository.getReferenceById(userId);
         Summary summary = summaryRepository.getReferenceById(generateQuizRequest.summary().id());
 
-
         GeneratedQuizResponse aiResponse;
+
         try {
             aiResponse = geminiQuizService.generateQuiz(
                     generateQuizRequest.summary().title(),
@@ -62,9 +64,7 @@ public class CommandQuizService {
             );
             log.info("Kuis berhasil dibuat!");
         } catch (Exception e) {
-            log.error("Error generating quiz from Gemini AI: {}", e.getMessage(), e);
-
-            throw new RuntimeException("Gagal membuat kuis. Layanan AI sedang sibuk atau terjadi kesalahan.");
+            throw buildGeminiException(e, "membuat quiz");
         }
 
         Quiz quiz = mappingQuiz(aiResponse, user, summary, generateQuizRequest.summary().title());
