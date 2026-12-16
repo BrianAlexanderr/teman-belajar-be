@@ -67,7 +67,7 @@ public class QueryQuizService {
                                 .map(Folders::getName)
                                 .orElse("-"))
                         .score(aq.getScore() == null ? "-" : aq.getScore().toString())
-                        .countAttemptedQuestion(String.valueOf(findCorrectQuestionsCount(aq)))
+                        .countAttemptedQuestion(String.valueOf(findQuestionsCount(aq)))
                         .attemptedAt(formatDate(aq.getAttemptAt()))
                         .build()
                 ).toList();
@@ -92,11 +92,9 @@ public class QueryQuizService {
                 .build();
     }
 
-    private long findCorrectQuestionsCount(QuizAttempts quizAttempt) {
+    private long findQuestionsCount(QuizAttempts quizAttempt) {
         List<QuestionAttempt> attemptedQuestions = quizAttempt.getQuestionAttempts();
-        return attemptedQuestions.stream()
-                .filter(QuestionAttempt::getIsCorrect)
-                .count();
+        return attemptedQuestions.size();
     }
 
     private String formatDate(Date date) {

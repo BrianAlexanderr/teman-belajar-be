@@ -33,6 +33,8 @@ import java.net.URI;
 import java.net.URLConnection;
 import java.util.*;
 
+import static com.project.teman_belajar.module.llm.helper.GeminiExceptionUtils.buildGeminiException;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -56,7 +58,12 @@ public class SummaryService {
 
         List<Content> combinedPayload = combinePayload(request.materialIds());
 
-        DocumentSummaryResponse aiResponse = documentAnalyzer.summarizeMultipleFiles(combinedPayload);
+        DocumentSummaryResponse aiResponse;
+        try {
+            aiResponse = documentAnalyzer.summarizeMultipleFiles(combinedPayload);
+        } catch (Exception e) {
+            throw buildGeminiException(e, "membuat ringkasan");
+        }
 
         validateAiResponse(aiResponse);
 
